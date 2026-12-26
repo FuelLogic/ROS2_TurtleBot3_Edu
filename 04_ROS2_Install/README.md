@@ -1,37 +1,37 @@
-# ROS 2 Humble 설치 및 기초 실습
+# ROS2 Humble 설치 및 기초 실습
 
-**FuelLogic(퓰로직) | ROS 2 자율주행 로봇 실습 교육**
+**FuelLogic(퓰로직) | ROS2 자율주행 로봇 실습 교육**
 
-이번 챕터에서는 Ubuntu에 ROS 2 Humble을 설치하고, 노드 간 통신 및 Turtlesim 시뮬레이션을 실습합니다. 이후 실제 로봇에 사용되는 Raspberry Pi 4에 Ubuntu Server를 설치하고 노트북에서 원격으로 접속하는 방법을 학습합니다.
+이번 챕터에서는 Ubuntu에 ROS2 Humble을 설치하고, 노드 간 통신 및 Turtlesim 시뮬레이션을 실습합니다. 이후 실제 로봇에 사용되는 Raspberry Pi 4에 Ubuntu Server를 설치하고 노트북에서 원격으로 접속하는 방법을 학습합니다.
 
 ## 실습 환경
 
 | 구분 | 노트북 (Remote PC) | Raspberry Pi 4 (SBC) |
 | --- | --- | --- |
 | 운영체제 | Ubuntu 22.04 LTS Desktop | Ubuntu 22.04 LTS Server (64-bit) |
-| ROS 버전 | ROS 2 Humble | ROS 2 Humble |
+| ROS 버전 | ROS2 Humble | ROS2 Humble |
 | 설치 유형 | Desktop | ROS Base |
 | 역할 | 로봇 제어, 시각화, 알고리즘 실행 | 센서 및 모터 연결, 로봇 데이터 송수신 |
 
-> Ubuntu 버전에 맞는 ROS 2 배포판을 설치해야 합니다. 이 교육에서는 Ubuntu 22.04 LTS와 ROS 2 Humble을 기준으로 진행합니다.
+> Ubuntu 버전에 맞는 ROS2 배포판을 설치해야 합니다. 이 교육에서는 Ubuntu 22.04 LTS와 ROS2 Humble을 기준으로 진행합니다.
 
 ## 목차
 
-1. [ROS 2 Humble 설치](#1-ros-2-humble-설치)
-2. [ROS 2 설치 확인 및 환경 설정](#2-ros-2-설치-확인-및-환경-설정)
+1. [ROS2 Humble 설치](#1-ros-2-humble-설치)
+2. [ROS2 설치 확인 및 환경 설정](#2-ros-2-설치-확인-및-환경-설정)
 3. [Turtlesim 2D 실습](#3-turtlesim-2d-실습)
 4. [rqt 설치 및 활용](#4-rqt-설치-및-활용)
 5. [Raspberry Pi 4 Ubuntu 설치](#5-raspberry-pi-4-ubuntu-설치)
 6. [SSH 원격 접속 및 VS Code](#6-ssh-원격-접속-및-vs-code)
-7. [Raspberry Pi ROS 2 설치 및 통신 확인](#7-raspberry-pi-ros-2-설치-및-통신-확인)
+7. [Raspberry Pi ROS2 설치 및 통신 확인](#7-raspberry-pi-ros-2-설치-및-통신-확인)
 
 ---
 
-## 1. ROS 2 Humble 설치
+## 1. ROS2 Humble 설치
 
 **실행 위치: 노트북 (Remote PC)**
 
-공식 설치 문서: [ROS 2 Humble — Ubuntu (Debian packages)](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html)
+공식 설치 문서: [ROS2 Humble — Ubuntu (Debian packages)](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html)
 
 터미널을 여는 단축키: `Ctrl + Alt + T`
 
@@ -50,7 +50,7 @@ Codename:       jammy
 
 ### 1.2 UTF-8 Locale 설정
 
-ROS 2는 UTF-8 문자 인코딩 환경을 사용합니다. 먼저 현재 언어 환경을 확인합니다.
+ROS2는 UTF-8 문자 인코딩 환경을 사용합니다. 먼저 현재 언어 환경을 확인합니다.
 
 ```bash
 locale
@@ -74,16 +74,16 @@ locale
 
 ### 1.3 Ubuntu Universe 저장소 활성화
 
-ROS 2 설치에 필요한 의존성 패키지를 내려받을 수 있도록 Universe 저장소를 활성화합니다.
+ROS2 설치에 필요한 의존성 패키지를 내려받을 수 있도록 Universe 저장소를 활성화합니다.
 
 ```bash
 sudo apt install software-properties-common
 sudo add-apt-repository universe
 ```
 
-### 1.4 ROS 2 APT 저장소 및 키 등록
+### 1.4 ROS2 APT 저장소 및 키 등록
 
-Ubuntu가 ROS 2 공식 패키지를 찾고 설치할 수 있도록 APT 저장소를 설정합니다.
+Ubuntu가 ROS2 공식 패키지를 찾고 설치할 수 있도록 APT 저장소를 설정합니다.
 
 ```bash
 sudo apt update
@@ -112,7 +112,7 @@ sudo apt upgrade
 
 > `apt update`는 패키지 목록을 갱신하고, `apt upgrade`는 설치된 패키지를 업데이트합니다. ROS 패키지를 소스에서 빌드하는 명령어는 아닙니다.
 
-### 1.6 ROS 2 Humble Desktop 설치
+### 1.6 ROS2 Humble Desktop 설치
 
 노트북에서는 RViz, 데모 및 교육용 패키지가 포함된 Desktop 버전을 설치합니다.
 
@@ -127,17 +127,17 @@ sudo apt install ros-humble-desktop
 
 > 노트북에서는 Desktop 설치를 권장합니다. Raspberry Pi에는 7장에서 ROS Base를 설치합니다.
 
-### 1.7 ROS 2 환경 불러오기
+### 1.7 ROS2 환경 불러오기
 
 ```bash
 source /opt/ros/humble/setup.bash
 ```
 
-`source` 명령어는 현재 터미널에 ROS 2 명령어 및 패키지 검색에 필요한 환경 변수를 적용합니다.
+`source` 명령어는 현재 터미널에 ROS2 명령어 및 패키지 검색에 필요한 환경 변수를 적용합니다.
 
 ---
 
-## 2. ROS 2 설치 확인 및 환경 설정
+## 2. ROS2 설치 확인 및 환경 설정
 
 ### 2.1 Talker / Listener 통신 실습
 
@@ -181,11 +181,11 @@ ros2 run demo_nodes_py listener
 [INFO] [listener]: I heard: [Hello World: 2]
 ```
 
-Listener에서 Talker가 발행한 메시지가 출력되면 ROS 2 통신이 정상적으로 작동하는 것입니다.
+Listener에서 Talker가 발행한 메시지가 출력되면 ROS2 통신이 정상적으로 작동하는 것입니다.
 
 실습 종료 시 각 터미널에서 `Ctrl + C`를 누릅니다.
 
-### 2.2 ROS 2 자동 환경 설정
+### 2.2 ROS2 자동 환경 설정
 
 새 터미널을 열 때마다 `source /opt/ros/humble/setup.bash`를 입력하지 않도록 Bash 설정 파일에 등록합니다.
 
@@ -194,7 +194,7 @@ echo "source /opt/ros/humble/setup.bash" >> ~/.bashrc
 source ~/.bashrc
 ```
 
-> 위의 `echo` 명령어는 한 번만 실행하면 됩니다. 이후 새로운 Bash 터미널을 열면 ROS 2 환경이 자동으로 설정됩니다.
+> 위의 `echo` 명령어는 한 번만 실행하면 됩니다. 이후 새로운 Bash 터미널을 열면 ROS2 환경이 자동으로 설정됩니다.
 
 ### 2.3 환경 변수 확인
 
@@ -213,7 +213,7 @@ ROS_DISTRO=humble
 
 ## 3. Turtlesim 2D 실습
 
-Turtlesim은 ROS 2의 노드, 토픽, 서비스 및 액션을 학습하기 위한 간단한 2D 시뮬레이터입니다. 실제 로봇을 사용하기 전에 ROS 2 통신과 이동 명령을 실습할 수 있습니다.
+Turtlesim은 ROS2의 노드, 토픽, 서비스 및 액션을 학습하기 위한 간단한 2D 시뮬레이터입니다. 실제 로봇을 사용하기 전에 ROS2 통신과 이동 명령을 실습할 수 있습니다.
 
 **실행 위치: 노트북**
 
@@ -264,7 +264,7 @@ ros2 run turtlesim turtle_teleop_key
 | ← | 왼쪽 회전 |
 | → | 오른쪽 회전 |
 
-### 3.4 ROS 2 통신 구조 확인
+### 3.4 ROS2 통신 구조 확인
 
 시뮬레이터와 키보드 제어 노드를 실행해 둔 상태에서 새 터미널(터미널 3)을 엽니다.
 
@@ -313,7 +313,7 @@ ros2 topic echo /turtle1/cmd_vel
 
 ## 4. rqt 설치 및 활용
 
-rqt는 ROS 2의 데이터를 확인하고 서비스 호출 등의 기능을 사용할 수 있는 GUI 도구입니다.
+rqt는 ROS2의 데이터를 확인하고 서비스 호출 등의 기능을 사용할 수 있는 GUI 도구입니다.
 
 ### 4.1 rqt 설치
 
@@ -384,7 +384,7 @@ ros2 run turtlesim turtle_teleop_key --ros-args \
 
 | 옵션 | 의미 |
 | --- | --- |
-| `--ros-args` | ROS 2 전용 옵션 입력 |
+| `--ros-args` | ROS2 전용 옵션 입력 |
 | `--remap __node` | 두 번째 제어 노드의 이름 변경 |
 | `turtle1/cmd_vel:=turtle2/cmd_vel` | 이동 명령의 토픽 변경 |
 | `turtle1/rotate_absolute:=turtle2/rotate_absolute` | 회전 액션 이름 변경 |
@@ -594,11 +594,11 @@ exit
 
 ---
 
-## 7. Raspberry Pi ROS 2 설치 및 통신 확인
+## 7. Raspberry Pi ROS2 설치 및 통신 확인
 
 **실행 위치: Raspberry Pi (SSH 접속 후)**
 
-### 7.1 ROS 2 설치
+### 7.1 ROS2 설치
 
 Raspberry Pi에 SSH로 접속한 후 [1.1~1.5의 설치 절차](#1-ros-2-humble-설치)를 동일하게 수행합니다.
 
@@ -625,7 +625,7 @@ ros2 node list
 
 실행 중인 노드가 없으면 `ros2 node list` 출력이 비어 있을 수 있습니다.
 
-### 7.2 (추가 실습) 노트북과 Raspberry Pi 간 ROS 2 통신
+### 7.2 (추가 실습) 노트북과 Raspberry Pi 간 ROS2 통신
 
 노트북과 Raspberry Pi가 같은 로컬 네트워크에 연결되어 있어야 합니다. 두 장치에 동일한 ROS_DOMAIN_ID를 적용합니다. 아래에서는 교육용 예시로 30을 사용합니다.
 
@@ -650,29 +650,29 @@ unset ROS_LOCALHOST_ONLY
 ros2 run demo_nodes_py listener
 ```
 
-Raspberry Pi의 Listener에서 노트북의 Talker 메시지가 수신되면 두 장치 간 ROS 2 통신이 확인된 것입니다.
+Raspberry Pi의 Listener에서 노트북의 Talker 메시지가 수신되면 두 장치 간 ROS2 통신이 확인된 것입니다.
 
-> ROS 2 통신에 실패하면 두 장치의 네트워크 연결, 동일한 ROS_DOMAIN_ID, 방화벽 및 공유기의 기기 간 통신 제한 설정을 확인합니다.
+> ROS2 통신에 실패하면 두 장치의 네트워크 연결, 동일한 ROS_DOMAIN_ID, 방화벽 및 공유기의 기기 간 통신 제한 설정을 확인합니다.
 
 ---
 
 ## 실습 완료 체크리스트
 
-- [ ] Ubuntu 22.04 LTS 및 ROS 2 Humble 설치 완료
+- [ ] Ubuntu 22.04 LTS 및 ROS2 Humble 설치 완료
 - [ ] Talker / Listener 메시지 송수신 확인
-- [ ] ROS 2 환경 자동 설정 완료
+- [ ] ROS2 환경 자동 설정 완료
 - [ ] Turtlesim 실행 및 키보드 제어
 - [ ] Node / Topic / Service / Action 목록 확인
 - [ ] rqt를 활용한 서비스 호출 및 turtle2 생성
 - [ ] Remapping을 활용한 turtle2 제어
 - [ ] Raspberry Pi 4 Ubuntu Server 설치
 - [ ] 노트북에서 SSH 및 VS Code 원격 접속
-- [ ] Raspberry Pi ROS Base 설치 및 ROS 2 네트워크 통신 확인
+- [ ] Raspberry Pi ROS Base 설치 및 ROS2 네트워크 통신 확인
 
 ## 참고 자료
 
-- [ROS 2 Humble Ubuntu 설치 공식 문서](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html)
-- [ROS 2 Humble Turtlesim 및 rqt 실습](https://docs.ros.org/en/humble/Tutorials/Beginner-CLI-Tools/Introducing-Turtlesim/Introducing-Turtlesim.html)
+- [ROS2 Humble Ubuntu 설치 공식 문서](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html)
+- [ROS2 Humble Turtlesim 및 rqt 실습](https://docs.ros.org/en/humble/Tutorials/Beginner-CLI-Tools/Introducing-Turtlesim/Introducing-Turtlesim.html)
 - [Raspberry Pi Imager](https://www.raspberrypi.com/software/)
 - [Visual Studio Code 다운로드](https://code.visualstudio.com/download)
 
