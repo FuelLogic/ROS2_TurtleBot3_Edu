@@ -1,6 +1,6 @@
 # Linux와 Ubuntu로 시작하는 로봇 실습
 
-구미마이스터고 · Fuel Logic · PART 02
+Fuel Logic
 
 Ubuntu 22.04 LTS와 Bash를 기준으로 합니다. 명령은 한 줄씩 입력하고 Enter를 누르세요. ROS 2와 로봇이 없는 경우 17~21쪽은 설명을 읽고 22쪽부터 노트북으로 진행해도 됩니다.
 
