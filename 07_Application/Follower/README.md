@@ -194,8 +194,29 @@ cd ~/person_follow_demo
 LiDAR 제어기를 종료한 후 바퀴를 고정한 상태에서만 실행합니다. 아래 명령은 기본 비활성 상태에서 0 속도 발행을 확인하는 방법입니다.
 
 ```bash
+source /opt/ros/humble/setup.bash
+export ROS_DOMAIN_ID=31
+```
+
+```bash
 /usr/bin/python3 person_follower_camera.py
 ```
+or
+```bash
+cd ~/person_follow_demo
+source venv/bin/activate
+```
+```bash
+python3 person_follower_camera.py \
+  --ros-args \
+  -p enable_motion:=true \
+  -p stop_ratio:=0.50
+```
+```bash
+ros2 topic echo /person_target
+ros2 topic echo /cmd_vel
+```
+
 
 제어를 끝낼 때는 T5에서 Ctrl+C를 누르고 실제 정지 여부를 확인합니다. 두 제어기 모두 정상 종료 시 ROS가 살아 있으면 0 속도를 한 번 발행합니다. 프로세스 정지나 통신 장애로 명령이 전달되지 않으면 현장 정지 수단을 사용하세요. 수신 지연 판단은 콜백의 로컬 시각을 사용하며 카메라 촬영 시점부터의 전체 지연을 보장하지 않습니다.
 
