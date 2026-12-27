@@ -1,161 +1,4 @@
-# Gazebo 시뮬레이션 실습 | TurtleBot3 Waffle
-
-Ubuntu 22.04 노트북에서 가상 로봇을 직접 운전해 지도를 만들고, 그 지도로 자율주행합니다. 실제 로봇은 연결하지 않습니다.
-
-| 순서 | 할 일 | 완료 기준 |
-|---|---|---|
-| A. Gazebo | 패키지 설치, 가상환경 실행, 라이다 확인과 키보드 조작 | /scan이 수신되고 로봇이 움직인 뒤 멈춘다. |
-| B. SLAM | Cartographer로 탐색하고 지도를 저장 | map.yaml과 map.pgm이 모두 생긴다. |
-| C. Navigation2 | 현재 위치와 목표를 지정하고 경로 관찰 | 로봇이 정한 지점까지 이동한다. |
-
-**처음 실습하면 A부터**, 시뮬레이션을 설치했다면 A-7부터 시작합니다. 같은 월드의 지도가 이미 있다면 C로 이동하세요. 각 창에서 통신 번호는 예시인 30 대신 강사가 정한 번호를 사용하고 다른 조 및 실물 로봇과 구분하세요.
-
-## A. Gazebo 설치와 조작
-
-### A-1. Ubuntu와 ROS 2 준비
-
-이미 Ubuntu 22.04와 ROS 2 Humble을 설치했다면 A-2부터 시작합니다.
-
-1. [Ubuntu 22.04 LTS Desktop 이미지](https://releases.ubuntu.com/22.04/)를 내려받고 [Ubuntu 설치 안내](https://ubuntu.com/tutorials/install-ubuntu-desktop#1-overview)를 따라 설치합니다.
-2. [ROS 2 Humble 설치 안내](https://docs.ros.org/en/humble/Installation/Ubuntu-Install-Debs.html)에 따라 Desktop 버전을 설치합니다.
-
-### A-2. Gazebo, Cartographer, Navigation2 설치
-
-노트북에서 Ctrl + Alt + T로 터미널을 열고 아래 명령을 실행합니다. 앞 수업에서 설치를 마친 항목은 건너뜁니다.
-
-```bash
-sudo apt update
-sudo apt install 'ros-humble-gazebo-*'
-sudo apt install ros-humble-cartographer ros-humble-cartographer-ros
-sudo apt install ros-humble-navigation2 ros-humble-nav2-bringup
-```
-
-### A-3. 워크스페이스 생성과 GitHub 소스 다운로드
-
-Git이 없으면 먼저 `sudo apt install git`을 실행하세요.
-
-```bash
-source /opt/ros/humble/setup.bash
-mkdir -p ~/turtlebot3_ws/src
-cd ~/turtlebot3_ws/src
-```
-
-이미 내려받은 저장소는 건너뜁니다. 마지막 저장소에는 Gazebo 월드와 추가 실습용 Fake Node가 들어 있습니다.
-
-```bash
-git clone -b humble https://github.com/ROBOTIS-GIT/DynamixelSDK.git
-git clone -b humble https://github.com/ROBOTIS-GIT/turtlebot3_msgs.git
-git clone -b humble https://github.com/ROBOTIS-GIT/turtlebot3.git
-git clone -b humble https://github.com/ROBOTIS-GIT/turtlebot3_simulations.git
-```
-
-### A-4. 내 워크스페이스에서 빌드하기
-
-```bash
-sudo apt install python3-colcon-common-extensions
-cd ~/turtlebot3_ws
-colcon build --symlink-install
-```
-
-마지막 Summary에서 빌드가 완료되고 failed 또는 aborted가 없는지 확인합니다.
-
-### A-5. 새 터미널에 환경 설정 적용하기
-
-아래 설정은 한 번만 등록합니다. 이미 ~/.bashrc에 있는 줄은 건너뛰고, 기존 통신 번호가 있다면 해당 줄을 수정합니다. 30은 예시입니다. 실물 로봇이나 다른 조와 겹치지 않는 번호를 사용하세요.
-
-```bash
-echo 'source /opt/ros/humble/setup.bash' >> ~/.bashrc
-echo 'source /usr/share/gazebo/setup.sh' >> ~/.bashrc
-echo 'source ~/turtlebot3_ws/install/setup.bash' >> ~/.bashrc
-echo 'export ROS_DOMAIN_ID=30 #TURTLEBOT3' >> ~/.bashrc
-source ~/.bashrc
-```
-
-### A-6. 빈 월드에서 Waffle 실행하기
-
-```bash
-export TURTLEBOT3_MODEL=waffle
-ros2 launch turtlebot3_gazebo empty_world.launch.py
-```
-
-빈 공간에 Waffle이 보이면 설치가 끝났습니다. 실행한 터미널에서 Ctrl + C로 종료합니다. 지도 작성과 자율주행에는 벽과 기둥이 있는 TurtleBot3 World를 사용합니다.
-
-
-### A-7. 실습용 터미널 네 개 준비
-
-빈 월드를 종료하고 노트북에서 Ctrl + Alt + T로 창 네 개를 준비합니다. **각 창에서** 아래 명령을 실행합니다.
-
-```bash
-source /opt/ros/humble/setup.bash
-source /usr/share/gazebo/setup.sh
-source ~/turtlebot3_ws/install/setup.bash
-export ROS_DOMAIN_ID=30
-export TURTLEBOT3_MODEL=waffle
-```
-
-### A-8. TurtleBot3 World에서 라이다와 조작 확인
-
-**1번**에서 아래 명령을 실행합니다. 이 창은 지도 저장이 끝날 때까지 유지합니다.
-
-```bash
-ros2 launch turtlebot3_gazebo turtlebot3_world.launch.py
-```
-
-![기둥과 벽을 측정하는 Waffle](images/01_gazebo_world.png)
-
-**4번**에서 라이다 데이터가 들어오는지 확인합니다. average rate가 나타나면 4번에서만 Ctrl + C를 누릅니다.
-
-```bash
-ros2 topic hz /scan
-```
-
-**3번**에서 키보드 조작을 시작합니다.
-
-```bash
-ros2 run turtlebot3_teleop teleop_keyboard
-```
-
-3번 창을 클릭하고 소문자 w를 한 번 누른 뒤 스페이스바로 멈춥니다. a는 왼쪽, d는 오른쪽 회전입니다. 키를 놓아도 계속 움직일 수 있습니다. 정지 후 3번의 조작 프로그램을 유지하세요.
-
-## B. SLAM으로 직접 지도 만들기
-
-### B-1. Cartographer 실행
-
-**2번**에서 실행합니다. Gazebo의 가상 시계를 사용합니다.
-
-```bash
-ros2 launch turtlebot3_cartographer cartographer.launch.py use_sim_time:=True
-```
-
-RViz가 열리면 처음에는 주변 일부만 보입니다. 화면이 비어 있다면 4번에서 `ros2 topic list`로 /scan과 /map이 보이는지 확인합니다.
-
-### B-2. 실습장 탐색
-
-1. 3번에서 천천히 회전해 외벽을 찾고 스페이스바로 멈춥니다.
-2. 벽과 기둥 사이의 통로를 따라 한 바퀴 이동합니다. 모서리에서 멈추고 방향을 바꿉니다.
-3. 기둥 사이를 지나며 처음에 가려졌던 면도 관측합니다.
-4. RViz에서 외벽이 이어지고 기둥이 세 줄에 세 개씩 보이면 3번에서 스페이스바로 정지합니다.
-
-### B-3. 지도 저장
-
-**1번과 2번이 실행 중인 상태에서 4번**에 입력합니다. 기존 지도를 보관하려면 먼저 두 파일을 백업합니다.
-
-```bash
-mkdir -p ~/maps/sim_waffle
-ros2 run nav2_map_server map_saver_cli -f ~/maps/sim_waffle/map
-ls -lh ~/maps/sim_waffle/map.yaml ~/maps/sim_waffle/map.pgm
-cat ~/maps/sim_waffle/map.yaml
-```
-
-**두 파일이 모두 생겨야 다음 단계로 넘어갑니다.** map.pgm은 지도 이미지이고 map.yaml은 이미지 경로와 해상도, 원점을 담습니다. YAML의 image 항목이 저장한 이미지를 가리키는지 확인하세요.
-
-저장 시간이 초과되면 4번에서 `ros2 topic info /map`을 실행하고 Publisher count가 1 이상인지 봅니다. 0이면 2번의 실행 오류를 확인합니다.
-
-### B-4. 자율주행으로 전환
-
-3번 키보드 조작, 2번 Cartographer 순으로 Ctrl + C를 누릅니다. 1번 Gazebo를 유지한다면 아래 내비게이션 3단계에서 같은 월드를 다시 열지 마세요.
-
-## C. 저장한 지도로 Navigation2 자율주행
+# Gazebo 시뮬레이션 – Navigation2 자율주행
 
 이전 SLAM 실습에서 생성한 지도를 사용하여 TurtleBot3 Waffle의 현재 위치를 추정하고, RViz2에서 목표 위치를 지정해 로봇이 스스로 이동하도록 합니다.
 
@@ -182,9 +25,11 @@ cat ~/maps/sim_waffle/map.yaml
 | 위치 추정 | AMCL |
 | 시각화 | RViz2 |
 | 작업공간 | `~/turtlebot3_ws` |
-| ROS_DOMAIN_ID | 30 (앞선 시뮬레이션 실습과 동일한 예시) |
+| ROS_DOMAIN_ID | 40 (앞선 시뮬레이션 실습과 동일한 예시) |
 | 지도 | `~/maps/sim_waffle/map.yaml` |
 | 예상 소요 시간 | Navigation 약 30분 (설치 완료 기준), Fake Node 추가 실습 별도 |
+
+사전 실습: [01. Gazebo LiDAR 및 키보드 제어](../01_Gazebo/README.md), [02. Cartographer SLAM 지도 생성](../02_SLAM/README.md)
 
 > [!IMPORTANT]
 > 모든 명령어는 Remote PC의 Ubuntu 로컬 터미널에서 실행합니다. 실제 TurtleBot3 또는 Raspberry Pi에 접속하여 실행하는 실습이 아닙니다. 실제 로봇과 시뮬레이션의 ROS Domain ID가 중복되지 않도록 합니다. 조별로 지정된 번호가 있다면 모든 터미널에 동일한 번호를 사용합니다.
@@ -252,43 +97,63 @@ source ~/turtlebot3_ws/install/setup.bash
 
 ### 2-2. 지도 파일 확인
 
-SLAM에서 저장한 지도를 확인합니다.
+02단계 SLAM에서 저장한 지도를 확인합니다.
 
 ```bash
 ls -lh ~/maps/sim_waffle/map.yaml ~/maps/sim_waffle/map.pgm
 ```
 
-두 파일이 모두 있어야 합니다. 지도가 없다면 위의 B단계을 먼저 진행합니다.
+두 파일이 모두 있어야 합니다. 지도가 없다면 [02. SLAM 지도 생성 및 저장](../02_SLAM/README.md)을 먼저 진행합니다.
 
 > 원본 교육자료처럼 홈 디렉터리에 `map.yaml`과 `map.pgm`을 저장했다면, Navigation 실행 명령의 지도 인자를 `map:=$HOME/map.yaml`로 변경합니다. 본 가이드는 앞 단계의 시뮬레이션 전용 경로를 기준으로 합니다.
 
-### 2-3. 실행할 패키지 경로 확인하기 (선택)
-
-다음 명령으로 ROS 2가 내 워크스페이스에서 빌드한 패키지를 사용하는지 확인할 수 있습니다.
+### 2-3. Navigation 패키지 확인
 
 ```bash
-ros2 pkg prefix turtlebot3_gazebo
+ros2 pkg list | grep -E '^(turtlebot3_gazebo|turtlebot3_navigation2|turtlebot3_teleop|nav2_bringup|nav2_amcl|nav2_map_server)$'
+```
+
+필요한 패키지가 모두 표시되면 3단계로 이동합니다.
+
+### 2-4. Navigation 패키지 설치 및 빌드 (누락된 경우에만)
+
+```bash
+sudo apt update
+```
+
+```bash
+sudo apt install -y ros-humble-navigation2 ros-humble-nav2-bringup
+```
+
+01단계에서 내려받은 TurtleBot3 소스 코드가 포함된 작업공간으로 이동합니다.
+
+```bash
+cd ~/turtlebot3_ws
+```
+
+```bash
+colcon list | grep turtlebot3_navigation2
+```
+
+패키지가 표시되면 필요한 의존성을 설치합니다.
+
+```bash
+rosdep install --from-paths src/turtlebot3/turtlebot3_navigation2 --ignore-src --rosdistro humble -y
+```
+
+```bash
+colcon build --symlink-install --packages-up-to turtlebot3_navigation2
+```
+
+```bash
+source ~/turtlebot3_ws/install/setup.bash
+```
+
+```bash
 ros2 pkg prefix turtlebot3_navigation2
-ros2 pkg prefix turtlebot3_teleop
 ```
 
-출력 경로가 내 홈 폴더의 `turtlebot3_ws/install/`로 이어지면 됩니다. 예를 들어 계정이 student라면 다음과 같이 표시됩니다.
-
-```text
-/home/student/turtlebot3_ws/install/turtlebot3_gazebo
-/home/student/turtlebot3_ws/install/turtlebot3_navigation2
-/home/student/turtlebot3_ws/install/turtlebot3_teleop
-```
-
-다른 경로가 나오면 2-1의 환경 설정을 순서대로 다시 실행하세요. 패키지가 계속 보이지 않으면 A-3에서 누락된 저장소만 내려받고 A-4에서 다시 빌드합니다.
-
-### 터미널별 역할
-
-| 창 | 실행할 프로그램 | 다음 단계로 넘어갈 때 |
-| --- | --- | --- |
-| 1번 | Gazebo | 가상 로봇이 나타나면 그대로 둡니다. |
-| 2번 | Navigation2와 RViz2 | 지도가 보이면 현재 위치를 지정합니다. |
-| 3번 | 키보드 조작 | 위치 보정 후 정지하고 목표 지정 전에 종료합니다. |
+설치 경로가 출력되면 준비가 완료된 것입니다. 소스가 누락되었다면 01단계의 TurtleBot3 Humble 소스 다운로드 과정을 확인합니다.
 
 ## 3. Gazebo 시뮬레이터 실행
 
@@ -300,9 +165,7 @@ ros2 pkg prefix turtlebot3_teleop
 ### 3-1. 환경 변수 설정
 
 ```bash
-source /opt/ros/humble/setup.bash
-source ~/turtlebot3_ws/install/setup.bash
-export ROS_DOMAIN_ID=30
+export ROS_DOMAIN_ID=40
 ```
 
 ```bash
@@ -330,9 +193,7 @@ Gazebo에서 로봇의 실제 시뮬레이션 위치와 바라보는 방향을 �
 Terminal 1의 Gazebo를 유지한 상태에서 새로운 터미널을 실행합니다.
 
 ```bash
-source /opt/ros/humble/setup.bash
-source ~/turtlebot3_ws/install/setup.bash
-export ROS_DOMAIN_ID=30
+export ROS_DOMAIN_ID=40
 ```
 
 ```bash
@@ -398,9 +259,7 @@ Navigation을 실행했다고 해서 로봇이 지도 위의 정확한 위치와
 초기 위치를 지정한 후 로봇을 조금 움직이면 AMCL이 새로운 센서 정보를 활용하여 위치를 더 정확하게 추정할 수 있습니다.
 
 ```bash
-source /opt/ros/humble/setup.bash
-source ~/turtlebot3_ws/install/setup.bash
-export ROS_DOMAIN_ID=30
+export ROS_DOMAIN_ID=40
 ```
 
 ```bash
@@ -536,9 +395,7 @@ Navigation2에서는 장애물뿐 아니라 주변에 접근할 때의 위험 �
 필요한 경우 새 터미널에서 동일한 Domain ID를 설정하고 확인합니다.
 
 ```bash
-source /opt/ros/humble/setup.bash
-source ~/turtlebot3_ws/install/setup.bash
-export ROS_DOMAIN_ID=30
+export ROS_DOMAIN_ID=40
 ```
 
 ```bash
@@ -593,16 +450,40 @@ Fake Node는 Gazebo 물리 엔진 없이 RViz2에서 단순화된 가상 TurtleB
 | 로봇 모델 및 속도 명령 테스트 | 가능 | 가능 |
 | SLAM 및 실제적인 Navigation 검증 | 가능 | 적합하지 않음 |
 
-### 11-2. Fake Node 실행
+### 11-2. Fake Node 패키지 확인
 
-설치 경로를 확인하려면 아래 환경 설정을 적용한 뒤 실행 명령 전에 `ros2 pkg prefix turtlebot3_fake_node`를 입력합니다. 패키지가 없으면 A-3의 `turtlebot3_simulations` 저장소와 A-4의 빌드 결과를 확인하세요.
+```bash
+ros2 pkg prefix turtlebot3_fake_node
+```
+
+설치 경로가 출력되지 않는 경우, 01단계에서 내려받은 TurtleBot3 시뮬레이션 소스에서 해당 패키지를 찾아 빌드합니다.
+
+```bash
+cd ~/turtlebot3_ws
+```
+
+```bash
+colcon list | grep turtlebot3_fake_node
+```
+
+```bash
+rosdep install --from-paths src/turtlebot3_simulations/turtlebot3_fake_node --ignore-src --rosdistro humble -y
+```
+
+```bash
+colcon build --symlink-install --packages-up-to turtlebot3_fake_node
+```
+
+```bash
+source ~/turtlebot3_ws/install/setup.bash
+```
+
+### 11-3. Fake Node 실행
 
 **[Terminal 1 – Remote PC]**
 
 ```bash
-source /opt/ros/humble/setup.bash
-source ~/turtlebot3_ws/install/setup.bash
-export ROS_DOMAIN_ID=30
+export ROS_DOMAIN_ID=40
 ```
 
 ```bash
@@ -619,14 +500,12 @@ ros2 launch turtlebot3_fake_node turtlebot3_fake_node.launch.py
 
 RViz2에서 가상 로봇 모델과 좌표계를 확인합니다. Gazebo 창은 실행되지 않습니다.
 
-### 11-3. 키보드 제어
+### 11-4. 키보드 제어
 
 **[Terminal 2 – Remote PC의 새 로컬 터미널]**
 
 ```bash
-source /opt/ros/humble/setup.bash
-source ~/turtlebot3_ws/install/setup.bash
-export ROS_DOMAIN_ID=30
+export ROS_DOMAIN_ID=40
 ```
 
 ```bash
@@ -645,7 +524,7 @@ ros2 run turtlebot3_teleop teleop_keyboard
 
 사진의 빨간 화살표는 Odometry 표시 설정에 따른 로봇의 위치 및 방향 정보입니다. LiDAR 측정점이나 AMCL 위치 후보가 아닙니다.
 
-### 11-4. 관찰 및 종료
+### 11-5. 관찰 및 종료
 
 - 키보드 명령에 따라 RViz2의 로봇 모델이 이동하는지 확인합니다.
 - 로봇이 회전할 때 방향 및 Odometry 표시가 변화하는지 확인합니다.
